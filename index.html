@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2F5652">
+<title>Pemindai Biologi AI · Teachable Machine</title>
+<style>
+  :root{--teal:#547D79;--dark:#2F5652;--pale:#E6F0EE;--orange:#E38626;--green:#519061;--red:#C2454D;--ink:#1F2A2E;--gray:#6B7280;--line:#D9E3E1;--bg:#F4F8F7}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;font-size:16px}
+  header{background:var(--dark);color:#fff;padding:14px 16px calc(14px + env(safe-area-inset-top)) ;padding-top:calc(14px + env(safe-area-inset-top));display:flex;align-items:center;gap:10px}
+  header .logo{width:38px;height:38px;border-radius:11px;background:#ffffff22;display:grid;place-items:center;font-size:22px;flex:none}
+  header b{display:block;font-size:1.05rem;line-height:1.2} header small{opacity:.8;font-size:.78rem}
+  main{max-width:560px;margin:0 auto;padding:14px}
+  .card{background:#fff;border-radius:16px;box-shadow:0 4px 16px rgba(31,58,55,.09);padding:14px;margin-bottom:14px}
+  h2{font-size:1.05rem;margin:0 0 8px;color:var(--dark)}
+  p{margin:.35em 0;line-height:1.45}
+  .muted{color:var(--gray);font-size:.86rem;overflow-wrap:anywhere}
+  label{display:block;font-weight:600;font-size:.88rem;margin:10px 0 4px}
+  input[type=text],input[type=url]{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:11px;font:inherit}
+  input:focus{outline:none;border-color:var(--teal)}
+  .row{display:flex;gap:8px;flex-wrap:wrap}
+  button,.btn{border:0;border-radius:12px;padding:12px 14px;font:inherit;font-weight:700;background:var(--teal);color:#fff;cursor:pointer;flex:1 1 auto;text-align:center;text-decoration:none;min-height:46px}
+  .btn.orange{background:var(--orange)} .btn.line{background:#fff;color:var(--dark);border:1.5px solid var(--line)}
+  button:disabled{opacity:.45}
+  .stage{position:relative;width:100%;aspect-ratio:1/1;border-radius:14px;overflow:hidden;background:#111;display:grid;place-items:center}
+  .stage video,.stage img{width:100%;height:100%;object-fit:cover}
+  .stage .hint{position:absolute;inset:auto 0 0 0;padding:8px 10px;background:linear-gradient(transparent,#000a);color:#fff;font-size:.82rem;text-align:center}
+  .stage .ph{color:#cfd8d6;text-align:center;padding:20px;font-size:.92rem}
+  .frame{position:absolute;inset:12%;border:3px dashed #ffffffaa;border-radius:14px;pointer-events:none}
+  .top{display:flex;align-items:center;gap:12px;margin:12px 0 6px}
+  .top .big{font-size:1.5rem;font-weight:800;color:var(--dark);line-height:1.15}
+  .top .pct{margin-left:auto;font-size:1.4rem;font-weight:800;color:var(--orange)}
+  .bar{display:grid;grid-template-columns:minmax(90px,40%) 1fr 48px;gap:8px;align-items:center;margin:6px 0;font-size:.9rem}
+  .bar .m{height:12px;border-radius:9px;background:var(--line);overflow:hidden} .bar .m i{display:block;height:100%;background:var(--teal);transition:width .25s}
+  .bar.win .m i{background:var(--orange)} .bar span:last-child{text-align:right;font-weight:700}
+  .note{overflow-wrap:anywhere;border-radius:11px;padding:10px 12px;font-size:.88rem;line-height:1.4;margin-top:10px}
+  .note.info{background:#E8EBF6;color:#27306A} .note.warn{background:#FFF4E5;color:#7A4A00} .note.err{background:#FDEDEE;color:#7C2229} .note.ok{background:#EAF5EC;color:#245A31}
+  #qr{display:flex;justify-content:center;margin:10px 0}
+  #qr img,#qr canvas{border:8px solid #fff;border-radius:8px}
+  .link{word-break:break-all;font-size:.82rem;background:var(--pale);padding:8px 10px;border-radius:9px}
+  .hidden{display:none!important}
+  footer{max-width:560px;margin:0 auto;padding:4px 16px 24px;color:var(--gray);font-size:.76rem;text-align:center}
+  @media (min-width:900px){ main{max-width:980px;display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start} .card{margin:0 0 16px} #setupCard{grid-column:1/-1} }
+</style>
+</head>
+<body>
+<header><div class="logo">🌿</div><div><b id="judul">Pemindai Biologi AI</b><small id="sub">Model Teachable Machine · berjalan di HP</small></div></header>
+
+<main>
+  <!-- PENGATURAN GURU -->
+  <section class="card" id="setupCard">
+    <h2>1 · Tempel tautan model Teachable Machine</h2>
+    <p class="muted">Di Teachable Machine: <b>Export Model → Upload my model</b>, lalu salin tautan seperti <i>https://teachablemachine.withgoogle.com/models/XXXX/</i></p>
+    <label for="inUrl">Tautan model (shareable link)</label>
+    <input id="inUrl" type="url" inputmode="url" placeholder="https://teachablemachine.withgoogle.com/models/XXXX/">
+    <label for="inJudul">Judul untuk murid (opsional)</label>
+    <input id="inJudul" type="text" maxlength="60" placeholder="contoh: Pengenal Pertulangan Daun">
+    <div class="row" style="margin-top:12px">
+      <button class="btn orange" onclick="muatDariInput()">Muat model</button>
+      <button class="btn line" onclick="buatTautan()">Buat tautan & QR murid</button>
+    </div>
+    <div id="shareBox" class="hidden">
+      <div id="qr"></div>
+      <div class="link" id="shareLink"></div>
+      <div class="row" style="margin-top:8px"><button class="btn line" onclick="salin()">Salin tautan</button><a class="btn line" id="openLink" target="_blank" rel="noopener">Buka</a></div>
+      <p class="muted">Bagikan tautan/QR ini ke murid. Murid langsung masuk ke pemindai tanpa mengisi apa pun.</p>
+    </div>
+    <div id="setupMsg"></div>
+  </section>
+
+  <!-- PEMINDAI -->
+  <section class="card">
+    <h2>2 · Arahkan kamera ke objek</h2>
+    <div class="stage" id="stage">
+      <div class="ph" id="ph">📷<br>Muat model, lalu tekan <b>Mulai kamera</b> atau <b>Foto/Unggah</b>.</div>
+      <video id="video" class="hidden" playsinline muted autoplay></video>
+      <img id="foto" class="hidden" alt="Foto yang dianalisis">
+      <div class="frame hidden" id="frame"></div>
+      <div class="hint hidden" id="hint">Letakkan objek di dalam bingkai · latar polos · cahaya terang</div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button id="btnCam" onclick="mulaiKamera()" disabled>▶ Mulai kamera</button>
+      <button id="btnFlip" class="btn line" onclick="gantiKamera()" disabled>🔄 Ganti kamera</button>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <button id="btnPause" class="btn line" onclick="jeda()" disabled>⏸ Jeda</button>
+      <label class="btn line" id="lblFoto" style="margin:0;display:flex;align-items:center;justify-content:center;opacity:.45">🖼 Foto/Unggah<input id="inFoto" type="file" accept="image/*" capture="environment" class="hidden" onchange="analisisFoto(this)" disabled></label>
+    </div>
+    <div id="camMsg"></div>
+  </section>
+
+  <!-- HASIL -->
+  <section class="card">
+    <h2>3 · Hasil dugaan AI</h2>
+    <div class="top"><div><div class="muted">Paling mungkin</div><div class="big" id="topLabel">–</div></div><div class="pct" id="topPct"></div></div>
+    <div id="bars"><p class="muted">Belum ada hasil.</p></div>
+    <div id="resMsg"></div>
+    <div class="note info">Hasil AI adalah <b>dugaan</b>. Cocokkan dengan ciri yang kamu amati, kunci determinasi, atau guru (tabayyun). Gambar diproses di perangkatmu dan tidak diunggah.</div>
+  </section>
+</main>
+<footer>Pemindai berbasis Teachable Machine (Google) · TensorFlow.js · MGMP Biologi MA DIY 2026 · BDK Semarang</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@1.3.1/dist/tf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@0.8.5/dist/teachablemachine-image.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+/* Jika dipasang di Google Apps Script, URL web app disisipkan server (lihat Code.gs). Di hosting biasa, baris ini diabaikan. */
+const GAS_BASE = "<?= baseUrl ?>".indexOf("<?") === 0 ? "" : "<?= baseUrl ?>";
+let model = null, labels = [], stream = null, facing = "environment", running = false, rafId = null, modelUrl = "";
+const $ = (id) => document.getElementById(id);
+const msg = (id, cls, html) => { $(id).innerHTML = html ? `<div class="note ${cls}">${html}</div>` : ""; };
+const esc = (s) => String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+function normalisasi(u) {
+  u = String(u || "").trim();
+  if (!u) return "";
+  u = u.replace(/(model\.json|metadata\.json|weights\.bin)$/i, "");
+  if (!/^https:\/\//i.test(u)) u = "https://" + u.replace(/^\/+/, "");
+  if (!u.endsWith("/")) u += "/";
+  return u;
+}
+function setJudul(j) { if (j) { $("judul").textContent = j; document.title = j + " · Pemindai AI"; } }
+
+async function muatModel(u) {
+  modelUrl = normalisasi(u);
+  if (!/^https:\/\/teachablemachine\.withgoogle\.com\/models\/[\w-]+\/$/i.test(modelUrl)) {
+    msg("setupMsg", "warn", "Format tautan tidak dikenali. Contoh yang benar: <i>https://teachablemachine.withgoogle.com/models/AbC123xyz/</i>. Model akan tetap dicoba dimuat.");
+  }
+  msg("resMsg", "info", "Memuat model…");
+  try {
+    if (!window.tmImage) throw new Error("Pustaka AI belum termuat. Periksa koneksi internet lalu muat ulang halaman.");
+    model = await tmImage.load(modelUrl + "model.json", modelUrl + "metadata.json");
+    labels = model.getClassLabels ? model.getClassLabels() : [];
+    msg("resMsg", "ok", `Model siap: <b>${labels.length}</b> kelas (${labels.map(esc).join(", ")}).`);
+    msg("setupMsg", "", "");
+    ["btnCam"].forEach((id) => ($(id).disabled = false));
+    $("inFoto").disabled = false; $("lblFoto").style.opacity = 1;
+    tampilBars(labels.map((l) => ({ className: l, probability: 0 })));
+    return true;
+  } catch (e) {
+    model = null;
+    msg("resMsg", "err", "Model gagal dimuat: " + esc(e.message || e) + "<br>Pastikan tautan benar dan model sudah di-<b>Upload</b> dari Teachable Machine (Image Project).");
+    return false;
+  }
+}
+function muatDariInput() { setJudul($("inJudul").value.trim()); muatModel($("inUrl").value); }
+
+function baseUrl() { return GAS_BASE || (location.origin + location.pathname); }
+function buatTautan() {
+  const u = normalisasi($("inUrl").value);
+  if (!u) { msg("setupMsg", "warn", "Tempel dulu tautan model."); return; }
+  const j = $("inJudul").value.trim();
+  const link = baseUrl() + "?model=" + encodeURIComponent(u) + (j ? "&judul=" + encodeURIComponent(j) : "");
+  $("shareLink").textContent = link; $("openLink").href = link; $("shareBox").classList.remove("hidden");
+  $("qr").innerHTML = "";
+  if (window.QRCode) new QRCode($("qr"), { text: link, width: 200, height: 200, correctLevel: QRCode.CorrectLevel.M });
+  else $("qr").innerHTML = '<p class="muted">QR tidak termuat (offline). Salin tautan di bawah.</p>';
+  if (location.protocol === "file:") msg("setupMsg", "warn", "Halaman ini dibuka dari berkas lokal. Agar tautan bisa dibuka murid, unggah dulu ke hosting (GitHub Pages/Apps Script) lalu buat tautan dari sana.");
+}
+function salin() { const t = $("shareLink").textContent; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => alert("Tautan disalin."), () => prompt("Salin tautan ini:", t)); }
+
+async function mulaiKamera() {
+  if (!model) { msg("camMsg", "warn", "Muat model dulu."); return; }
+  hentikanKamera();
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return kameraGagal(new Error("Peramban tidak mendukung kamera langsung"));
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: facing }, width: { ideal: 640 }, height: { ideal: 640 } }, audio: false });
+    const v = $("video"); v.srcObject = stream; await v.play();
+    v.style.transform = facing === "user" ? "scaleX(-1)" : "none";
+    ["video", "frame", "hint"].forEach((id) => $(id).classList.remove("hidden")); ["ph", "foto"].forEach((id) => $(id).classList.add("hidden"));
+    $("btnFlip").disabled = false; $("btnPause").disabled = false; $("btnPause").textContent = "⏸ Jeda";
+    running = true; msg("camMsg", "", ""); loop();
+  } catch (e) { kameraGagal(e); }
+}
+function kameraGagal(e) {
+  const iframe = window.self !== window.top;
+  msg("camMsg", "err", "Kamera tidak dapat dibuka (" + esc(e.name || e.message || e) + "). " +
+    (location.protocol !== "https:" && location.hostname !== "localhost" ? "Kamera hanya berjalan di alamat <b>https://</b>. " : "") +
+    (iframe ? "Halaman ini berada di dalam bingkai (iframe) yang mungkin tidak diizinkan memakai kamera. <a href='" + esc(location.href) + "' target='_blank' rel='noopener'>Buka di tab baru</a>. " : "") +
+    "Izinkan akses kamera di peramban, atau pakai tombol <b>Foto/Unggah</b>.");
+}
+function hentikanKamera() { running = false; if (rafId) cancelAnimationFrame(rafId); if (stream) stream.getTracks().forEach((t) => t.stop()); stream = null; }
+function gantiKamera() { facing = facing === "environment" ? "user" : "environment"; mulaiKamera(); }
+function jeda() { if (!stream) return; running = !running; $("btnPause").textContent = running ? "⏸ Jeda" : "▶ Lanjut"; if (running) loop(); }
+
+let last = 0;
+async function loop(t) {
+  if (!running) return;
+  rafId = requestAnimationFrame(loop);
+  if (t && t - last < 200) return; // ±5 prediksi per detik, hemat baterai
+  last = t || 0;
+  const v = $("video"); if (v.readyState < 2) return;
+  try { tampilBars(await model.predict(v, facing === "user")); } catch (e) { /* abaikan satu frame */ }
+}
+function analisisFoto(inp) {
+  const f = inp.files && inp.files[0]; if (!f || !model) return;
+  hentikanKamera(); $("btnPause").disabled = true;
+  const img = $("foto"); img.onload = async () => {
+    ["video", "frame", "hint", "ph"].forEach((id) => $(id).classList.add("hidden")); img.classList.remove("hidden");
+    try { tampilBars(await model.predict(img)); } catch (e) { msg("resMsg", "err", "Gagal menganalisis foto: " + esc(e.message)); }
+  };
+  img.src = URL.createObjectURL(f); inp.value = "";
+}
+function tampilBars(pred) {
+  if (!pred || !pred.length) return;
+  const s = pred.slice().sort((a, b) => b.probability - a.probability), top = s[0];
+  const yakin = top.probability >= 0.6;
+  $("topLabel").textContent = top.probability > 0 ? top.className : "–";
+  $("topPct").textContent = top.probability > 0 ? Math.round(top.probability * 100) + "%" : "";
+  $("bars").innerHTML = pred.map((p) => `<div class="bar ${p === top && p.probability > 0 ? "win" : ""}"><span>${esc(p.className)}</span><div class="m"><i style="width:${(p.probability * 100).toFixed(0)}%"></i></div><span>${Math.round(p.probability * 100)}%</span></div>`).join("");
+  if (top.probability > 0) msg("resMsg", yakin ? "" : "warn", yakin ? "" : "AI belum yakin (&lt; 60%). Dekatkan objek, perbaiki cahaya, gunakan latar polos, atau objek ini mungkin bukan salah satu kelas yang dilatih.");
+}
+
+/* Membaca parameter ?model= dan ?judul= (hosting biasa atau Apps Script) */
+function terapkanParam(p) {
+  const m = p.model, j = p.judul;
+  if (j) setJudul(j);
+  if (m) { $("setupCard").classList.add("hidden"); $("inUrl").value = m; muatModel(m); }
+}
+(function init() {
+  if (window.google && google.script && google.script.url) google.script.url.getLocation((loc) => terapkanParam(loc.parameter || {}));
+  else { const q = new URLSearchParams(location.search); terapkanParam({ model: q.get("model"), judul: q.get("judul") }); }
+})();
+</script>
+</body>
+</html>
